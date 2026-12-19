@@ -2656,6 +2656,7 @@
   .pz-goal { text-align: center; font-size: 19px; line-height: 1.25; font-weight: 800; margin: 0 0 10px; text-wrap: balance; } @media (max-width: 400px) { .pz-goal { font-size: 17px; } }
   .pz-sq.left::before { content: ''; position: absolute; inset: 0; background: rgba(255, 190, 70, 0.62); animation: pz-fade-in 0.3s ease-out; }
   .pz-acts .sheet-btn:disabled { opacity: 0.45; }
+  .pz-acts .sheet-btn { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
   @media (max-width: 340px) { .pz-goal { font-size: 15px; } .pz-status { font-size: 13px; } .pz-acts .sheet-btn { padding-left: 4px; padding-right: 4px; font-size: 13px; } }
   @media (max-height: 600px) { #puzzle-sheet .sheet-sub { display: none; } .pz-goal { margin-bottom: 6px; } .pz-board { width: min(100%, 420px, 46vh); } .pz-status { margin-top: 6px; } .pz-meta { margin-top: 2px; } }
   /* motion: pieces slide, highlights ease in, cards rise (2026-12-15) */
@@ -8872,7 +8873,7 @@ async function sharePuzzle() {
   const rec = STATS.puzzle.done[pz.no] || { tries: pz.misses + 1 };
   const streak = puzzleStreakNow();
   const marks = '❌'.repeat(Math.min(rec.tries - 1, 5)) + '✅';
-  const text = `Clean Sweep #${pz.no} 🧹\n${marks} ${rec.tries === 1 ? 'first try' : `${rec.tries} tries`}${rec.hint ? ' (hint)' : ''}${streak > 1 ? `\n🔥 ${streak}-day streak` : ''}\nplayonlinecheckers.org`;
+  const text = `Clean Sweep #${pz.no} 🧹\n${marks} ${rec.tries === 1 ? 'first try' : `${rec.tries} tries`}${rec.hint ? ' (hint)' : ''}${streak > 1 ? `\n🔥 ${streak}-day streak` : ''}\nhttps://playonlinecheckers.org/daily`;
   track('share', { content_type: 'puzzle', puzzle_no: pz.no });
   try {
     if (navigator.share) { await navigator.share({ text }); return; }
@@ -8931,6 +8932,8 @@ if (!parseSharedStateIfPresent()) {
 setTimeout(sizeBoard, 40);
 wireStatsUi();
 </script>
+<!-- daily-link: playing from a shared /daily link opens today's puzzle straight away (../daily-share) -->
+<script>if (/[?&]daily\b/.test(location.search) && !/^#g=/.test(location.hash)) { setTimeout(() => { openPuzzle(); track('daily_link'); }, 250); setTimeout(() => history.replaceState(null, '', location.pathname + location.hash), 3000); }</script>
 <!-- play-a-friend:start -->
 <style>
   /* ---- Play a Friend: the bar, the dialogs ---- */
