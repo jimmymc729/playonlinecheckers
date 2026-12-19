@@ -5708,7 +5708,7 @@ function positionInsightsNearBoard() {
       insights.classList.remove('hidden');
       insights.style.left = `${Math.round(b.left)}px`;
       insights.style.top = `${Math.round(b.bottom + 8)}px`;
-      insights.style.width = `${Math.round(b.width)}px`;
+      insights.style.width = `${Math.round(b.width) - stripTrim}px`;
       const tape = document.getElementById('moves-tape');
       if (tape) tape.scrollLeft = tape.scrollWidth;
       return;
@@ -5913,7 +5913,9 @@ function clearCpuBoardsidePlacement() {
   });
 }
 
+let stripTrim = 0;
 function positionCpuAvatarNearBoard() {
+  stripTrim = 0;
   clearCpuBoardsidePlacement();
   const cpuSide = getCpuSide();
   if (!cpuSide) return;
@@ -5959,6 +5961,9 @@ function positionCpuAvatarNearBoard() {
     avatar.style.left = `${Math.round(anchorX)}px`;
     avatar.style.top = `${Math.round(anchorY)}px`;
     avatar.style.transform = 'translate(-50%, -50%)';
+    // the shortest phones: no room to sit below the move strip, so the strip stops short of him
+    const tucked = cpuSide !== RED && anchorY - avatarH * 0.5 < boardRect.bottom + 50;
+    stripTrim = tucked ? Math.max(0, Math.round(boardRect.right - (anchorX - avatarW * 0.5) + 6)) : 0;
     return;
   }
 
