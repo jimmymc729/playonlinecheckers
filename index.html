@@ -2648,16 +2648,16 @@
   .pz-sq.sel { box-shadow: inset 0 0 0 4px #f5c84c; }
   .pz-sq.hint { box-shadow: inset 0 0 0 4px #7fe0c8; }
   .pz-sq.last::before { content: ''; position: absolute; inset: 0; background: rgba(255, 214, 80, 0.32); }
-  .pz-sq.dot::after { content: ''; position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(20, 30, 40, 0.32); }
-  .pz-sq.cap::after { content: ''; position: absolute; inset: 6%; border-radius: 50%; border: 4px solid rgba(20, 30, 40, 0.3); }
-  .pz-sq .co { position: absolute; left: 2px; top: 2px; font-size: 7.5px; letter-spacing: -0.2px; line-height: 1; font-weight: 800; opacity: 0.85; pointer-events: none; }
-  .pz-sq .co.f { left: auto; top: auto; right: 3px; bottom: 1px; }
-  .pz-sq.l .co { color: var(--board-dark); } .pz-sq.d .co { color: var(--board-light); }
+  .pz-sq.dot::after { content: ''; position: absolute; width: 28%; height: 28%; border-radius: 50%; background: #f5c84c; }
   .pz-status { text-align: center; font-weight: 800; font-size: 15px; min-height: 22px; margin-top: 10px; }
   .pz-status.good { color: var(--sh-accent); } .pz-status.bad { color: #ff8a80; }
   html[data-mode="light"] .pz-status.bad { color: #c0392b; }
   .pz-meta { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: var(--sh-soft); margin-top: 6px; }
-  .pz-shake { animation: pz-shake 0.35s; }
+  .pz-goal { text-align: center; font-size: 19px; line-height: 1.25; font-weight: 800; margin: 0 0 10px; text-wrap: balance; } @media (max-width: 400px) { .pz-goal { font-size: 17px; } }
+  .pz-sq.left::before { content: ''; position: absolute; inset: 0; background: rgba(255, 190, 70, 0.62); animation: pz-fade-in 0.3s ease-out; }
+  .pz-acts .sheet-btn:disabled { opacity: 0.45; }
+  @media (max-width: 340px) { .pz-goal { font-size: 15px; } .pz-status { font-size: 13px; } .pz-acts .sheet-btn { padding-left: 4px; padding-right: 4px; font-size: 13px; } }
+  @media (max-height: 600px) { #puzzle-sheet .sheet-sub { display: none; } .pz-goal { margin-bottom: 6px; } .pz-board { width: min(100%, 420px, 46vh); } .pz-status { margin-top: 6px; } .pz-meta { margin-top: 2px; } }
   /* motion: pieces slide, highlights ease in, cards rise (2026-12-15) */
   .pz-sq img { position: relative; z-index: 1; will-change: transform; }
   .pz-sq img.pz-cap-ghost { position: absolute; z-index: 0; width: 88%; height: 88%; }
@@ -2665,8 +2665,6 @@
   .pz-sq.hint { animation: pz-ring-in 0.18s ease-out, pz-hint-breathe 2.4s ease-in-out 0.2s infinite; }
   .pz-sq.dot::after, .pz-sq.cap::after { animation: pz-dot-in 0.2s cubic-bezier(.2, .9, .3, 1.2) both; }
   .pz-board.fresh .pz-sq.last::before { animation: pz-fade-in 0.32s ease-out both; }
-  .pz-sq.wrong::before { content: ''; position: absolute; inset: 0; background: rgba(255, 90, 80, 0.38); animation: pz-fade-in 0.2s ease-out both; }
-  .pz-sq.mated::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255, 70, 60, 0.75), rgba(255, 70, 60, 0) 72%); animation: pz-fade-in 0.6s ease-out 0.25s both; }
   .pz-board.solved { animation: pz-solved-glow 1.2s ease-out 0.25s both; }
   .pz-status.say { animation: pz-say 0.28s ease-out; }
   @keyframes pz-ring-in { from { box-shadow: inset 0 0 0 0 transparent; } }
@@ -2693,7 +2691,6 @@
   @media (prefers-reduced-motion: reduce) {
     .pz-sq, .pz-sq::before, .pz-sq::after, .pz-board, .pz-status, .sheet, .sheet-card, .sheet-body *, .overlay, .overlay > *, .result-extras > * { animation: none !important; }
   }
-  @keyframes pz-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   /* stats board, polished (2026-12-15) */
   #stats-sheet .sheet-card { width: min(100%, 580px); }
   .rating-hero {
@@ -5315,11 +5312,6 @@ function reasonWords(reason) {
   })[reason] || '';
 }
 
-function puzzleJumpWord(n) { return n === 2 ? 'double jump' : n === 3 ? 'triple jump' : `${n}-piece jump`; }
-
-function puzzleBestJump(state) {
-  return generateLegalMoves(state).reduce((a, m) => (!a || m.caps.length > a.caps.length ? m : a), null);
-}
 
 const sessionByMode = { cpu: null, pass: null, link: null };
 let noLiveGame = true;       // nothing is being played yet (first visit, or back at the menu): don't save the empty board over a real game
@@ -8582,13 +8574,13 @@ function openStats() {
   pb.appendChild(ul);
 
   // daily puzzle
-  const pzs = sec('Daily puzzle');
+  const pzs = sec('Clean Sweep, the daily puzzle');
   const pcard = el('div', 'pz-card');
   const solvedToday = puzzleSolvedToday();
   const ptxt = el('div', 'pz-card-t');
   const ps = puzzleStreakNow();
   ptxt.append(el('b', null, solvedToday ? `Puzzle #${puzzleNumber()} solved ✅` : `Puzzle #${puzzleNumber()}`),
-    el('span', null, S.puzzle.solved ? `${S.puzzle.solved} solved${ps ? ` · ${ps}-day streak 🔥` : ''} · best streak ${S.puzzle.best}` : 'Set up a big jump'));
+    el('span', null, S.puzzle.solved ? `${S.puzzle.solved} solved${ps ? ` · ${ps}-day streak 🔥` : ''} · best streak ${S.puzzle.best}` : 'Every move is a jump'));
   const pbtn = el('button', 'sheet-btn' + (solvedToday ? '' : ' primary'), solvedToday ? 'Play again' : 'Play');
   pbtn.addEventListener('click', () => openPuzzle());
   pcard.append(el('span', 'pz-card-ic', '🧩'), ptxt, pbtn);
@@ -8683,14 +8675,34 @@ async function shareWin() {
   } catch (e) { /* the share sheet was closed */ }
 }
 
-// whose move:the 32 squares|the first move|how many pieces the jump takes. Mined from computer games and checked by deep search.
-const PUZZLES = ["r:.......r.....bR..br..B.r..B.....|15-10|2","b:..b.b..bbrbbb......rr.rrr...r...|13-17|2","r:.b.....b....b.b......rb.r...rrr.|22-17|3","b:R........r.......rRB..b...B.B...|27-31|3","r:b...b.b....bb.bb....r..rr...rr.r|21-17|3","r:b..b.....b....b..b.br...r.rr.r.r|27-24|3","r:..b..R.b.r.......b......rbbrr...|10-7|4","b:..bb..bbbbbb.....rrr...rr.rrrr..|10-15|3","b:..bbbbbbbb..rb......r.r.rr.rrr..|14-17|2","b:bbbbbb.....bb..brrb..r..rrrrrrr.|19-23|2","r:..bbb...b.br.b..bb..r.rrrrr...r.|26-22|3","b:b.bb...b.rbbb....r.rb.rr....rrr.|11-16|2","r:..bbb.bb...b..rb.r..rr..r..rr..r|15-11|2","r:..bb.b.b.bbb.b....rb..r.rrrrr.rr|19-16|2","b:..bb.br.bb..bbb.r...rr..rrr...r.|15-18|2","b:b.b..bb.b..bbbrb....r.rrr.r..rrr|16-19|2","r:b.bb.bb...b..bbb....rrrr.rrr.r.r|23-19|3","r:bb.bb.bb....bb.....brr..rrr.r.rr|22-17|3","r:b..b.....bbb..b.r.b.rr....rrrr..|17-14|3","b:b.bbb.bb.rbbbr..r....rrrr..rr..r|5-9|3","b:.b.b.b......brr...b.....r..r...r|6-10|2","r:b.b...b...bb.b.b...r...rr.r.rr.r|24-19|2","r:..b..bb..b.bbb..r.r.rrr..r..r...|19-15|2","r:b..bbb.bbbr.r..b.b..r...rrrr.r.r|26-23|2","b:bbb.b...b.bb.b.b..r.r.rr..rrrrr.|14-18|2","r:bbb.bb..bb.b..bbr...rrrr..rrrr.r|23-19|2","r:b.bb...b...bbb......rr.rr...r.rr|22-17|2","b:bb.b.b.b.b.b....r.rr..r...r.rr.r|10-14|3","b:..bb..bbbbbrb.b.rr.rrr.r...r.r.r|10-14|2","r:.bb.R.....b..r.br..b.......rrrBr|32-27|2","b:bbb.bbb..brbb..b.rr.r.rrrr..rr.r|10-15|3","b:.R....b....b.r.rb.r.......B.B...|27-24|2","b:bbbbbb...r.b..b...brrr...rrrrr.r|19-24|2","b:.bb.bb..bb..b...rr.b.r..r.r.rr.r|9-14|2","b:b.bb...b.bbbbb.b..rrrrr..rr.rr.r|11-15|2","b:.bbbb..bbbbb....rr...r..r..rrrrr|9-14|2","b:.b.b.b...b...b.br...rr.r....r..r|14-18|2","b:b.b.b.b..r..br.r.r.b.....r..r.r.|5-9|3","r:bbbb.b...b...b.b....r.r.rr..rrrr|23-18|2","r:..bbb.bb.b.b.......rr..rrr.rrr..|20-16|2","b:.Rb.............r.Rbr.....B...B.|27-23|2","b:b.bbb..bbbbb...brr...r.r.rrrrr.r|9-14|2","b:bbbb....r..bb.....r.r.b...r.r.rr|1-5|2","b:.bbbb..bbb.bb..brr...r.rrrrrr..r|9-14|3","b:.bb..b.....bb.b.r.b..r..r.rr.rr.|15-18|2","r:..bb..b.bb.rb....rb.rr..rr....rr|18-14|2","r:b...bbbb..bbr.bb...r..rrrr.rrr..|23-19|3","r:.b.bbb..b....bb.....rr...r.rrrr.|22-18|3","b:b...r.R...r...b...B..rB.........|15-18|2","b:....r.b.b.bb.b.b.r....r.r.rr..r.|16-19|2","b:......Rbb.bb......r..rrb.r.rB...|29-25|2","r:bbbbb....b....bbr.....rr...rrrrr|24-19|2","b:b.bbbb.b.bbbb.b.r.rrrr.rr..r.rrr|15-18|2","b:..bb..bb.b.bbb.b..r.rrrrr..rr.r.|14-17|2","b:b.bbbb..b...rb.b.r..r.r...rrr.r.|16-19|2","r:..bb...b.b.bb....br.r..rr..rrr.r|19-16|2","b:.R.bbb.bb..b..r.brr..b.r..rrrr..|9-13|3","r:..bbbbbb..bbbb....r.rrrrr.r.r.rr|22-17|3","b:b.bb..b.bbbbb..br.rr.rr.rr..rr.r|10-15|2","b:.bbbb.bb.bbb....r.r...rr..r.rrrr|10-15|2","r:...b..bb..b..b.b...rb.r..r.rrr.r|23-18|3","b:b..bb..b.bbb.....r.rb...rr.r.rrr|11-16|3","b:b...r........rbR..........B..r.B|15-19|2","r:..b..R...r..b..r..b.r....rb.....|10-7|3","r:b..b..b.bbbbb...rrr.rr...r..r..r|17-14|2","r:..bbb.bbbb.b......r.r..r.rrr.rrr|19-16|2","r:..bbb...b..b.bb....rrrr..r..r.r.|22-18|2","b:..R..rb.........r.....bbrb......|26-30|3","b:bRbb...bbb.b......r.b.r.rrr.rr.r|3-7|3","b:bbbbb.b...bb..bbrr.rrrrrr....r.r|16-19|2","b:bbbb...bbb..b....rb.r..r.r.rr.rr|10-14|2","b:.Rbb........b.bbr....r.brr..r...|15-18|2","b:bRbb...b..........r............r|3-7|2","b:b...r..b..b.b.b..rbr.r..r....r..|13-17|2","r:..bb...b..rb.b......rrrb......rr|32-28|2","r:b.bb.bb.bbb.b.brr...rrr..r.rrr.r|23-18|2","r:bbbbb..b......bb....r.brr..rrrrr|24-19|2","b:.bbb.b.bbb.b..r...r.r..rr....rrr|12-16|2","b:b.bb.b...b.bb.b....rrrrrr.r....r|15-19|2","b:Rbb.b.b...b.b....rb.r......rrr..|2-6|2","r:..bbb.bb.b.bbbbbr.r.rrrr..rrrr.r|23-18|2","b:..bb....b.r.r....r.....r.b....B.|3-8|2","b:bbbbb..bbbb......rr.rr..rr..rr.r|11-15|2","r:...bb..b..b..bb...bb.....rrrrrrr|27-24|3","b:.bbbbb..bb.b...brr....rrr.rrr.r.|9-14|3","r:.............b.R.b...b..r.r.r...|27-23|2","b:bbb..b.bb.bb...brr..r..r.rr.rr.r|9-14|3","r:b..b..b.b....bb.....rrr..r...r.r|23-18|3","r:b.bbb...b....bb.....rrr...rrrr.r|23-18|2","r:...bb.b...bb.r.bbr.rr..rr...r...|18-15|2","b:bbbbb....bbbb..b..rrr.r..rrrrr.r|11-15|2","r:....b...bbbb....rr...r...r..r...|17-14|2","r:..bbbb..b.bbbbb..r.rrrrrr..rrr..|23-19|2","b:bbb...bb..br.bb....rbrr.rr.rrr..|15-18|2","r:b..bbbbb.....b.r.....r...r.rrBrr|31-27|3","b:.bbb..b.r..b.b...b..r...r.rrr.r.|18-22|2","b:b....b..bb.rrbb.....rr.r.....r..|15-18|2","b:..bbbbbbb...brr..r...rrr...rr.r.|7-10|3","b:b.Rb.b.b...bb.bb....rrrrrrr.r.B.|16-19|2","r:b.bbb.b...b.brb..rbr.r...rrrr.r.|20-16|2","b:..b....b..bb.b.b..rrb.r..r.rr..r|14-18|2","r:bb....b...bbbbb......r...r.rrrrr|22-18|3","r:.......b..bbb...b.rr.rr..r......|19-16|2","r:b.bb..bbb.bb...b.r..r.rr..rrr.rr|18-15|2","r:b.bbb.bb..bb...b.r.rr.r...r.rrrr|18-15|2","b:...bb..bbbb...b.rr...r..r...rrr.|9-14|2","b:..R....br..b.....b....B.r.......|18-22|2","r:.bbb..bb.b.bbb.br...rrrrr.rrr..r|23-19|2","b:...b.......bbR....r..br..B..r...|22-25|2","r:.bb.bbbbb.bbrb.b..rrr.rrrrrrrr..|19-15|2","r:b.b..bbbbb.rb.b.rbrrrr.rrr...rr.|17-14|2","b:.b..b...b....brb....r.r.r...r...|14-17|2","r:.bbb..b.bbbbb....rrbr.rrr.rr.rr.|18-15|2","r:..bbbbb.b....bb....brrr.rr.r.rr.|23-18|3","b:b.bb..bbb....b.b.r..r.r.rr.rr..r|16-19|2","r:.b.bb.b...bbbb....r.br.rrr..rrr.|22-17|3","b:b...r..bb..b...b..b.r....r.rr..r|19-24|2","r:bb..b..b..bbb.bb.....rrr.r.rrrrr|23-19|2","r:..bbb.bb.b.r..b........r.rr.rBrr|24-20|3","b:bbbb.b...bbbb..b.rr.b.r.rrrr.rrr|10-15|3","b:bb.b.bbbb..b.b..r.r.r.r.rr..rrr.|7-11|2","r:b.bbbb...bb.bb.....rrr..rr..rrrr|22-17|3","b:bbbb.b.b..bb....brr.r..r..r.rrr.|11-16|2","b:b.bbb...bbbb....rr.b.r...r.rrr.r|9-14|2","b:..........r.brR..b...B........B.|22-26|2","b:b..bb.bbbb.b.b.brr.br.rr.rrrrr.r|9-13|2","r:R......bb......bbb.....rr....r.r|25-22|3","b:b.b.bb.b.bbbb..br...rr.r.r.r.rrr|16-19|2","b:bb..bb.b.b......r.r..r.......rr.|10-14|2","r:bb.b.bbb...b..rb..r.b.rrr.r.rrr.|15-11|2","r:b.bbbbb..b.brbb...rb.r.rr.r.rrrr|22-18|3","b:bR.bb......b...b.r.....r..rrr.B.|1-6|3","r:bb.b..bb...b.bb.......r.rr.rrrr.|23-18|3","b:..b.b..b.r.r......b.r..B.r......|19-23|2","b:bbb.b..bb..b.b.b..r.r.r.rr.rrr..|14-17|2","r:.bbbbb...b.bbb..r.r.r.r.rr..rrr.|19-15|2","b:.....r.b.b.b..b.......rrr.......|15-19|2","b:b.b.bbbbb.......r.rbrrr..r..rr..|9-14|2","b:..bb...b..brb.....rr........r...|11-16|2","r:...bb..b.bbb.....rrb..r...r.rrr.|18-15|2","b:b.bb....rb.bb..r..r..b..r..rr..r|1-5|2","b:.bbbb...b.bbbb....rrrr...r.r..rr|14-17|2","b:.R.b..b....bb....r.r...r.B..r...|26-22|2","r:..bb...b.b.rr.b..B.b....r..r..rr|28-24|3","r:bbb.b.b...b...bb.....rrrr..rrr.r|24-19|2","r:b.bbb.........b.....r....r.rrrrB|31-27|2","r:.........R........b.r...br.B..R.|26-23|2","b:.b.bb.bb.bbb.....r.r..r.r..r.rrr|11-16|3","b:....bb.r..bbrbb....rrrr..b.r....|15-18|2","r:b..b........bb.b....rr.brr...r.r|22-18|2","b:.b....rb..bb.b.b......rrr..r.r..|16-19|2","r:b..bb..bbb.b.b..r.r.r..rr..rrr..|19-16|2","r:bb.b.b..bb.bb.b....rrr.rrrr.rrr.|22-17|2","b:bb.bb.bb..bb......rrr...rr..r.rr|11-16|3","b:..b.R...b.rb........rbr.....r.B.|31-27|2","b:bbb.b..bbbbb....rr...r..rr.rrr.r|9-14|2","r:b.bbb..bb.b...bb....r.rrrr.rr.rr|24-19|2","r:.bb.b..bbbbbbb.b.rrrr.r.rrr.rrr.|18-15|2","b:b.bbb.bbbb.b.bbr..r.rrrrr..rrr.r|14-18|2","b:bbb.b..b...b..rb..b.r...rr.rr.rr|19-24|2","r:b.bb..bbb..b.bb.....rrr.r.rrrr.r|23-18|3","r:.b.......b..r....bb.......r.rBr.|27-23|3","r:b..bb..b..b.b.bbr...rrrr...rrr..|24-19|3","b:bbbb..b...brb....rrbrr...r..r.rr|11-15|3","b:...bb.b.bbbbb.b.rr.r.r.r...rrr.r|9-14|2","b:.bb....brrbb....rr..r..brb.r....|2-7|2","r:.bb.bbb...b.r....bbr....rr..rrrr|26-23|3","r:..bbb..b..b.....r.bb....r.rrrr.r|27-24|3","b:.b.bb....brb...r.br.b..r.r...r..|10-15|2","b:b...br...b...bb.....rrbrr....r..|15-18|2","b:b.bbb.r..r....r....B..r....r....|1-6|3","r:.bb..b..bbr.....rr..rr..rrb.....|17-14|2","r:....b.bb.b.bb....rr....r...rrr..|19-16|2","b:b.bb...b...r.brr..........rrrB..|8-11|2","b:bbbb.b...b.b.b.b....rr.rrrr.rrr.|14-18|2","r:b.bb.b.b.bb..b.br...r.rr.r..rrrr|23-18|2","b:.bbbb..b..bb....br.r....r..r.rrr|11-16|3","b:b.bb.b..bb.bb..br.rrrrr.....rrr.|3-8|2","r:bb.bb.bb......b...br..b.rr.rrrrr|28-24|3","b:.b.b...b.bbbb...r.rrrr..r...r...|11-16|2","b:....b.b.r.b..r...r.......r.....B|7-10|3","r:..bbb..b..bbbbb....rrrrr.r..rr.r|23-18|2","b:b....b...b.bb.br..r.rr.rr.......|10-14|2","b:bbbb.b.b..b.r....r.rb..r.....rrr|11-16|2","r:...brb.b....r.b.r.........r...B.|5-1|3","b:bbbb....bbbb.b.b..rrrrr.r.rrrr..|11-15|2","b:b.b.r..b......rr......b...br...r|8-11|2","b:.bb...bbr.bbb.b.....r.rrrr.r.r..|15-19|2","r:b.bb..bbbb.r....rr..r.......rrrr|17-14|2","r:....r..b.bb....b........r..r..Br|32-27|3","r:b..bb.bb..b..r.br...r..r...rrr..|14-9|2","r:.......b......rb...b......rr..B.|15-10|3","b:b.bb..bb..bbb..br.r..rr.r...r.rr|11-15|3","b:...b....bbR..B............r.r...|10-15|2","b:b.bb...bbbbbbb...rr.rrr.r.rrrr..|11-15|3","b:b.bb...b.bbbb..b.rr..rr.rrr..r.r|11-15|3","r:.b..bb....b.b.b....brrrrr..r...r|23-19|2","b:....b.R...bbb....rrr....B.r.....|25-22|3","b:bbbRb.b....bb.....r.br..rrrrrr..|3-8|3"];
-const PUZZLE_EPOCH = '2026-12-18';   // puzzle #1
+// Clean Sweep: the 32 dark squares from the top, m/k your checkers and kings, r red. Made and fully searched by makesweep.js: every one can be cleared, easy on a Monday, hard by Sunday.
+const PUZZLES = ["......k..r...r..rr...kr.rrm.....",".....rrr...m.rrr..km..rr........","......rr..k...rrrr...rr.rk...k..",".......rr...m.r...k..rr.m.......","......k.rr..m....r.......rr..m..",".........r....k.r.r...kkrrr.....",".....r...k...rrr.km..rrr........",".......rrr.m....rrr..kk...r.....","....kkrrrrr..r..krr.............",".....krr.r...rrr.k...rrr...m....","........k....rr.......rr.r.k.k..","........r.r...k.rrr..km.........","....k...rr..k...rrr...k..r......","..k....r......rr.kr..rr...r...k.",".........rr...k.rrr..m..rr...k..","........r....krrrr...r.r.rk...m.","........rr...k.rrrr...r.rkr.k...",".............kr.rr...k.r.r.m....",".....rr..k....rr..k...r...m.....","....kr..r.....r.rrm..k..r.......","....krr.r.....r..r...rr.mm......",".........rr....k.rr....krrr...m.",".....rr...r....r.rrk..kk.rr.....","......rrr.k..rrr.r....r..mr....m","........r.r...m..r.......rr...km",".....r..km...rr......rr..m......","......k...r.....rr......rrr..m.k","..k..rrr.kk..r.r......rr........",".....k..r.r..kk.rrr.....rr......",".....rr..kr...rr.r.....rr.k.k...","......r.rr...r..krr...k.rrr.k...",".....r.r..kk.rr......r...m......",".........r...r..r...mrr..kk.....","..........r....r.rr...kr.rm...k.",".....rrrkmk..rrr......r.........",".....r........rr..rkk..rrr.m....",".....krr.r...rrr.m...r.r...k....","......rrrr..krrr.mr..r...m......",".....rr.......rr..km......r....m","........r........r......rrr.mkk.",".....r...k....rr.....rrrkm......","..k...r......rr..r....rrr.k.k...",".k...rr......rrr.mk..rr.........","k...kr..r.r...k.rrr.....rr......","......rr..rk..r.rr...k..rrr....k","......k..rr..k...rr..m...r......",".....k..rr...k...r...k..rr......","........rr.......rr...m..rr..mk.","........rrr..k.krrr....k..r.....","........rr...k...rr.kk..rrr.....",".....r.krkr..k..rrr......rr.....","......rr..km.rrr..r..rr...r...k.","......r..k...rr........r..rm...m","......k..r....k.rr....k..rr.....",".....rr.m.....rr..k....r.r....k.",".....rr..k...r.rr......r.rk...k.","......r.r.m..kk.rrr......rr.....",".........rrk..rrrr...kk.rr......","......rrrr...rrrkmr...rk........","........r....m..r.r.kk..rr......","..........r...k.rrr...k..r....m.",".k..krrrr..k.r...r..............","......rr..k...rr.....rrr..mk....","........rr......rrr...m.rr..m.k.","...k...rrr....r.rrr...k..r....k.",".....rr..k...rrr..r..r.rkr...m..",".....rrrm..m.r...........r...k..","..k....r..k...rr.r........r....m","........rr..k....rr.k.k.r.r.....",".....rr..k...rrr.r...k.r..m.....",".......krrr.....rr...m..rr...m..","....krrrr.k...rr.r....r..m......",".....rr..k...rrr..r..r.rk.r....m",".............k.rrk...rr.rk......","........rrr..kkk..r.......r.....",".........r......rr..kk..rrr.m...",".....rr.kr....r...r..r.k..r....m",".k...r.......rrr.rk..mrr........","........rr......rrr..k..rrr...mk","..k...rr..k..rrr..r..rr...r...k.","........r...k....rr....k.rr...m.",".........r.....r.rrm..k..r....m.",".....kr..rr....r......rr.kk.....","......rrr.k...rr.rk..rm.........",".....r..k.r..kk.rrr.....rr......","..k..rrr.....rrr..km..rr........",".....rrr.....rrrk....rrr.mm.....","........rr...m....r.....r.r.m.k.",".....r.r.k...rr.k....r..m.......","........rrr..kkkrr........r.....",".........rr....krr...kr.rrk.....",".........rr...rkrr...k.rr..m....",".....rrr.....rrrk..m.rr..k......","........rr....r.rrr..r.kkrr....m",".......r......r......rr.mkr...m.","......rr.r.k.rmr...m............",".........rr.....rrr..mk..r...k..","........rr...k..rrk..rr.r...k...","......rr.r.k.rr..kr..r.m........","k....r..r....rk.rrr...k..rr.....","........rrk...r.rrr.....rrr..mk.","......r..m...r.rmk....rr........",".......rr..m.k..rr.......r....k.","..........r......rr..kk.rrr....m","........rrr..k..rrr....k..r....m","......rr..k..rrr..m..r..r...k...",".....rr......rrr..k..r.rkr...m..",".....krrrr.m.r...rr...k..rr.....","k....r...r......rr...m....r....k",".k....rr..rk...r..r....m........",".........r......rrr.m..krr....m.",".....rrrk.....rr..k..rr...m.....","........rrk...rrr.r..kr..k......","........rr..k.r..rr..rk.krr.....",".....rr...r..r.r.r.k.rr.rm..k...","...k...r.....k..r.......rrr...k.",".k...r...........rr..kk.rr......",".....rr..r...mrr..k....r..k.....","........rr.....rr.rk...krr..m...",".........rr...rkrr...k.rr..k....","........rrr..m..rrr..m..r.r..k..","....k.rrr.rm..r.rr...k..rr......","..k..rr......rr..mr...k.........","...k..rr.k...rr.......k...r.....",".....krr.rk..rr.k....r..........",".k....r.r.....r.r...kr..rr....m.",".........rr.....rrr.k.m..rr...m.","......rr.rk..rrr..r..r.k.m......","......rrr.k..rrr.r...rmr...m....",".......rr.k.kk..r.......rr......",".k...r....r......r......rr..km..","......r...r...r..r...k.r.r.m.m..","......rr..rk..r..r...k.r.r...k..","......r..r...krr..m..rrrk.......",".....rrrk....rrrmk...rr.........","......rr.mr...rrrr...kk.rr......",".....rr..k...r.......r..mr...m..","..........r...k..rr..k..r.r....m","..........rk..rr.r......rr..kk..",".....rr.k.....kr.rk...rr.r......","......r..r...r..krr..kk..rr.....",".......rkr...rrrr.k.m.rr........","..k....rrr...k.rrr....r.r.r.k...","......rr.k...kr.r.....r...m.....","k....r..k....rr........rr....m..","........r.r..k..rr......rr...km.",".........rr...k.rrr...r.r.m..k..",".k....r........r..r...rrrr..kk..",".....k..r.....rrr.k..rrr.rk.....","......rr.....rrr.kr..rr..mr...m.",".....r..m.....k..rr.....r.r....m","....k...rrr...k..r...k...r......","........rrr...k..rr...k..r......","........rr...k..rr....k.rrr.k...","........rr...k...rr...k.rrr...k.","......rrrkk...rr.r....r...r....k","......rr.r...rrrkmr...r...r...m.","...k...r.....k..rr......r.r.k...","......rr...m...r..kk..rr........",".........kr...rrrr...k..r....k..",".........k....r.rr....r.rrr..km.",".....rr..k...rrr.kr...mr........",".k....r..k...rrr.r....rr.r....m.",".....r...rr..r...rr...r.rrk.km..",".......r......r..rr..rmkk.......",".kk...rr.......r......rr...m....",".........r......rrr..k..rr...mm.",".k....rr.....rrrkk...rr.........",".......krrr.....r.......rrr.m.m.",".....kr..r...r..mrr...k.rrr.....","...k...rrr.k.rrr..r..rrk........",".....k...r...k...rr......rr....m",".........k...rrr.m....rr..m.....",".....k..rr.......rr...k..rr.....",".....k..rr......krr..rr...r....k","........r.r..kkmrrr......rr.....","......rrr...kr.rrr....mr...k....","k...krrrr.k...rr.r...rr.........","........r...k.k..rr.....r.r....m",".........rr....krr...kr...k.....",".....r.rk....rrr...k...r...m....","..k...r......rr..r....rr.rm...k.","..k....r.r...k.rrr....r.r....m..","........rrr..k..r.r.....rrr.km..","......rrr....r.rmrr...rk..r....k","......rr..km...r........rr....k.","......r.rr...k.rr..k.k..........","kk...rr.......r..r...r....r....k",".....r.......rrr.m...rrrk.m.....",".......r.rr...kr.r....r..kr....m",".....r...rk...rrr.k...rrr....k..","........rr....rrrrrk.r.k..r....m","......rr..k...r..rm......r...m..","...k...rr........r.......rr...mk","........rr..k...r.r.k.k..rr.....",".....r..kk...rrr..k..rrr........","......rr..k..rrr.rm......r...k..",".........rrk..krrr...rr.r....k..",".....rrk..r..rrr..k..rrrm.......",".........r.....rr...k.r.rm..k...",".......kr.r...k..rr.......r....k","..........r.....rrr..kk..rr...m.","........rrr..k..rrr....k..r....k",".....rr..k...rrr..kk.r.r........","........rrr...m.rrr...m.r.r.k...","..k....r.r....rrrr...k..rrr....k",".........rr....kr.r..k....r...k.","........r...k...rr...r..m.r....m","........rr.......r....k.rrr.kk..","......r.rrm..k...rr..k...rr.....",".....k..rr...m..rrr......rr...m.",".....rr..r....rrrkk.m.rr........",".k...r.r.r...rrrr.k.k.rr........","..........r.....rr...k..r.r..mm.",".....r..k....rr.......r.rm..m...","....k...r....rr......rrr.m.k....",".k...r.r.k...rrr.....rr.m.......","......rr.....rrr.kk..r.r..k.....",".....rr...m..rrr.....krr.rm.....",".....rr..k...rrr..r..r.rm.r....k",".....k..r.......r...k...rrr...k.",".........rr...k..r.......rr..kk.",".........rr.....rr..kk...rr....m","....k...r.r...r.rr...k.rr..m....","......rr..k..rrr.m...rr..m......","k....rrr..km.rrr.....rr.........",".k...r...rr..r..rrr.k....rr...m.",".........r....m.rr.......rr...mm","..........k...rr.....rr.rm...m..",".....rr...m..r.r...m.rr...m.....","........rr...k..rrr...m.rr..k...","..k...r..r...rr..kr..r....r...k.","......rr..k..rrrm....rrr...m....",".........r..kkrrrrr..r..krr.....","..k...rr..m....rr.......r...m...",".....rr..k.....r......rr.mk.....",".......kkrr..r..rr..k.r.........","..........r..k..rkr...rkrrr.....","......rr.....rrr.k....rr.m.k....","......rr..k...rr.r...r.r.r.m.m..",".....rr...r..rrr.r.k.krr...m....","..............rrr...m.rr.mm.....",".....r...k...rrk..r..r..k.......","........rr...k..r.r...k..rr...k.","..k..rr......rrr.k.k.rr.........",".....rrr.k...rr..kr.......r....k",".....rr......r.rr..k.r...rr...mk","...k.rrr.k...rr...r...rr.r...k..",".....rr..kr..rk......r..m.......",".....r..k....r...k...rrr...k....","....k...r...k...rrr.....rr..m...",".....rrrm..k..rr.....rr..m......",".....rr..rm..rr...r....k..r....k",".....krr.rk...rrk.r..rr.........",".....rr..k...rrr.m...rrr.r...k..","........rr....k..rr..kk...r.....","......k.rrr..k..r.r..k..........","........r...mrrr......rr.mk.....","k....rrr.......r.r...krr.m......",".........rr.....rrr..kkrr.m.....","......rr.m...rrr.....rr..mr....k","......rrr.k..rrrkr....r...r....k","...k..rr.k...rrr..m.............",".....kr..r...r.......rr..kk.....","........rr....k.rrr...mmr.......",".k...rk..r...rrr......rr..m.....",".........rr...k.rr....krrrm.....",".......rrrk.....rrr...k.r.r.k...","......rr..k..rrr.r...rr..kr....m",".......r...k.rrrk......r...m....",".....k...r.......rr...k.r.r..k..","........rk..kr..rr......rr...m..",".....rrrkr...r.rmr...k..........",".....rr.rk...krr.k....rr........",".....rr..r...r.rr...k..rr.k.m...","k....rk..rr...r.rr...k.rrr......",".........rk..krr.....r.r...m....","........r...m...r....k..rrr....k","k....r.r..r..rrm.k...r..........",".....rr..kr..rr..r...mr...k.....",".......rrrk..k...rr..k...rr.....","........rrr.m.k.rr......rrr....k","......rr..k..rrrkr...r.r..r....m","......rr...m.r...k...r....r...m.","...k...r.r.k...r..r...rm........",".....rr...m..rr..m...rr..m......",".....rrr..k...rr..k...rr..m.....","......r..r....rrrkk.k.rr........",".....rrr...k.rrr..km..rr........","......rrr....r.rmr....r..rr...mm","..k...r......rr......rr...m.....","..k...rr...m.rr..k...r..........","......rr...k..r.......rr.mr...m.","........rr..k...rrr..m..rr...m..","........rrr...m.rrr...mkr.......",".....r...rr...r.rrm..kk.rr......",".......krrr..k..rr....rr.rrk....",".......r..m...r....k.rrr.k......","................rrr....k.rr..mm.",".....rr..k...rrr..mm.r..........","........rr......rrr...km.rr...k.","........r.r..k..rrr...kk.rr.....","......k.rrr...m.rrr..k..rr......","...k..kr.rr.k.r.r.r..r...rr.....","......rr.k.m..rr.......r..k.....",".....r...m...rrrk....r..m.......","........r.r..k..rrr...k.r...m...","..........r.....rrr...m.rrr..m.k",".....rr.k....rr.k....rrr.m......",".....rk..rk..rrrr.k...rr........","..k...rr..k..rrr..r..rr...r...m.","......rrr.m.mr.......r...m......",".......krrr..k..r...k...r.......","......k..rr...k..rr.....r.r....m","........rrr...m.rrr..kk...r.....",".....rr......rrr..m..rr.m.m.....",".........rr.....rrr...k.rrr.km..",".....r...rr..kr..rr..k.rrr.m....",".....rr...k...r........rr..km...","..........r...r.rrk.k...r...m...",".........r...k..rr...k..rrr....m","........rr..kk..rrr.m....rr.....","..k...rr..m..rrr.....rr..m......","......rr..k...rr.r...r.r.r.k.m..",".....rr..k..krrrrm...rrr........","..........r.....r.r.m.k..rr...m.","........rr...k..rrr...mk........","......rr.k...rrrm..k...r........",".........rr.....rrr.k.m.rr..k...",".....rr......r...r...rr.rmk.k...",".....krr.r...rrrk.r...r...m.....",".....rrk..r..rrr.....rrr.mk.....","......r.......r..mk..rrrk.......",".......r.r.k.k...rr.......r...m.",".........rr..k..rrr..km..r......","......kr.rk...rr.r....r..mr.....","......rr..k...rrrrm.kr..........","......rr.....rrrmk..krr.r.......","......rr..k..rrr..m..rrr..r....k","......r.r.k......r....k.rr..k...","......rr...k.rr...m...r..m......","......k..rr...k.rrr.m.....r.....",".....rr......rrr.m...rr.km......",".....rr..r...r.rr..mk...r...m...",".........r....rr.r...rrrkmr....m",".....rrr.....rrr...k.rrr.mm.....","......k.rrr.kk...r.......r......","......rr.kk...r......rr...m.....",".....r...r....rr.r.k..mr...m....","......rr.....rrrkm...r.rk.......","......rr..km..r..r..kr..rr......",".....rk..rr...r.rrm..k..rr......","........rr....r.rrr..rm.krr...k.",".....k..r.......r.r....m.rr...m.",".....r..k....rr...k...r.r...m...","........r.r...k.rrr..m....r...m.",".....rrr..m..rr.k....r.r...m....","......rr.mk...rr.....rrr...m....",".....rr......rrr.mk..rrr........",".........rr..r..rrr..mr.rrk..k..","..............r.r.k...rr.rm...m.",".............r.k.rr..kr..rm.....","..........r...r.rr...kr.rm...k..","......rr..rm..r..r...k.r.r...m.."];
+const PUZZLE_EPOCH = '2026-12-18';   // puzzle #1 (a Friday)
+const PZ_NAMES = { m: 'checker', k: 'king', r: 'red checker' }, PZ_PIC = { m: 'bm', k: 'bk', r: 'rm' };
 function puzzleNumber(day = todayKey()) { return Math.max(1, dayDiff(PUZZLE_EPOCH, day) + 1); }
-// ---- Daily puzzle: one jumping shot a day, the same for everyone ----
-function puzzleFor(no) {
-  const p = PUZZLES[(no - 1) % PUZZLES.length].split('|');
-  return { code: `${p[0]}:0:1`, key: p[1], big: Number(p[2]) };
+// ---- Daily puzzle: Clean Sweep. Only you move, every move is a jump; clear all the red checkers. The same board for everyone. ----
+function puzzleFor(no) {   // the 32 dark squares, opened out to all 64
+  const s = PUZZLES[(no - 1) % PUZZLES.length], b = Array(64).fill('.');
+  for (let i = 0; i < 32; i++) { const r = i >> 2; b[r * 8 + (i % 4) * 2 + (r % 2 ? 0 : 1)] = s[i]; }
+  return b;
+}
+function pzJumps(b, i) {   // the jumps the piece on i can make: which red it takes, and where it lands
+  const p = b[i], r = i >> 3, c = i & 7, out = [];
+  if (p !== 'm' && p !== 'k') return out;
+  for (const a of p === 'k' ? [-1, 1] : [-1]) for (const d of [-1, 1]) {
+    const y = r + 2 * a, x = c + 2 * d; if (y < 0 || x < 0 || y > 7 || x > 7) continue;
+    const over = (r + a) * 8 + c + d, to = y * 8 + x;
+    if (b[over] === 'r' && b[to] === '.') out.push({ from: i, over, to });
+  }
+  return out;
+}
+function pzAfter(b, j) { const n = b.slice(); n[j.to] = j.to < 8 ? 'k' : b[j.from]; n[j.from] = n[j.over] = '.'; return n; }
+function pzCount(b) { return b.filter(x => x === 'r').length; }
+function pzSolve(b, seen = new Set()) {   // a way to finish from here, or null
+  if (!pzCount(b)) return [];
+  const key = b.join(''); if (seen.has(key)) return null; seen.add(key);
+  for (let i = 0; i < 64; i++) for (const j of pzJumps(b, i)) { const rest = pzSolve(pzAfter(b, j), seen); if (rest) return [j, ...rest]; }
+  return null;
 }
 function puzzleSolvedToday() { return !!STATS.puzzle.done[puzzleNumber()]; }
 function refreshStatsBadges() {
@@ -8701,78 +8713,76 @@ function refreshStatsBadges() {
 }
 let pz = null;
 function openPuzzle() {
-  const no = puzzleNumber(), P = puzzleFor(no);
-  const st0 = codeToState(P.code);
-  if (!st0) return;
-  const side = st0.turn;
-  const body = openSheet('puzzle-sheet', `Daily puzzle #${no}`, `${formatSideName(side)} to move · set up a ${puzzleJumpWord(P.big)}`);
-  pz = { alive: true, no, key: P.key, big: P.big, side, state: st0, start: st0, phase: 0, tries: 0, sel: null, last: null, hint: false, solved: !!STATS.puzzle.done[no] };
+  const no = puzzleNumber(), start = puzzleFor(no);
+  const body = openSheet('puzzle-sheet', `Clean Sweep #${no}`, 'Daily puzzle');
+  pz = { alive: true, no, start, b: start, past: [], misses: 0, sel: null, last: null, hint: false, hintSq: null, solved: !!STATS.puzzle.done[no] };
   track('puzzle_open', { puzzle_no: no, already_solved: pz.solved ? 1 : 0 });
 
   const boardEl = el('div', 'pz-board'); boardEl.setAttribute('role', 'grid'); boardEl.setAttribute('aria-label', 'Puzzle board');
-  const status = el('div', 'pz-status');
-  const meta = el('div', 'pz-meta');
-  const acts = el('div', 'sheet-actions');
-  const hintBtn = el('button', 'sheet-btn', 'Hint'), resetBtn = el('button', 'sheet-btn', 'Start over'), shareBtn = el('button', 'sheet-btn primary', 'Share');
-  acts.append(hintBtn, resetBtn, shareBtn);
-  body.append(boardEl, status, meta, acts);
-  pz.boardEl = boardEl; pz.status = status; pz.meta = meta; pz.shareBtn = shareBtn; pz.hintBtn = hintBtn;
+  const status = el('div', 'pz-status'), meta = el('div', 'pz-meta'), acts = el('div', 'sheet-actions pz-acts');
+  status.setAttribute('role', 'status');
+  const undoBtn = el('button', 'sheet-btn', 'Undo'), resetBtn = el('button', 'sheet-btn', 'Start over'), hintBtn = el('button', 'sheet-btn', 'Hint'), shareBtn = el('button', 'sheet-btn primary', 'Share');
+  acts.append(undoBtn, resetBtn, hintBtn, shareBtn);
+  body.append(el('div', 'pz-goal', 'Every move must be a jump. Clear all the red checkers.'), boardEl, status, meta, acts);
+  Object.assign(pz, { boardEl, status, meta, shareBtn, hintBtn, undoBtn, resetBtn });
 
-  hintBtn.addEventListener('click', () => {
-    if (pz.solvedNow || pz.busy) return;
-    pz.hint = true;
-    const target = pz.phase === 0 ? pz.key : moveToPdn(puzzleBestJump(pz.state));
-    pz.hintSq = target.split(/[-x]/)[0];
-    say('Move the highlighted piece.', '');
-    track('puzzle_hint', { puzzle_no: no, step: pz.phase });
-    drawPuzzle();
+  undoBtn.addEventListener('click', () => {
+    if (pz.busy || pz.solvedNow || !pz.past.length) return;
+    const p = pz.past.pop(), j = pz.last;
+    Object.assign(pz, { b: p.b, last: p.last, sel: null, hintSq: null });
+    pzTell(); drawPuzzle(); pzHop(j.to, j.from);
+    if (!motionReduced()) pzImg(j.over)?.animate([{ opacity: 0, transform: 'scale(0.7)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: 100, easing: 'ease-out', fill: 'backwards' });
   });
   resetBtn.addEventListener('click', () => {
     if (pz.busy) return;
-    pz.boardEl.classList.remove('solved', 'fresh');
-    Object.assign(pz, { state: pz.start, phase: 0, sel: null, last: null, hintSq: null, solvedNow: false });
-    say(pz.solved ? 'Already solved. Play it again?' : 'Your move.', ''); drawPuzzle();
+    pz.boardEl.classList.remove('solved');
+    Object.assign(pz, { b: pz.start, past: [], sel: null, last: null, hintSq: null, solvedNow: false });
+    pzTell(); drawPuzzle();
+  });
+  hintBtn.addEventListener('click', () => {
+    if (pz.solvedNow || pz.busy) return;
+    pz.hint = true;
+    const way = pzSolve(pz.b), j = way && way[0];
+    track('puzzle_hint', { puzzle_no: no, step: pz.past.length });
+    // the first hint is the piece to move; asking again shows where it lands
+    const again = j && pz.hintSq && pz.hintSq[0] === j.from;
+    pz.sel = null; pz.hintSq = !j ? null : again ? [j.from, j.to] : [j.from];
+    say(!j ? 'No way to finish from here. Undo.' : again ? 'Jump to the marked square.' : `Move this ${PZ_NAMES[pz.b[j.from]]}.`, j ? '' : 'bad');
+    drawPuzzle();
   });
   shareBtn.addEventListener('click', sharePuzzle);
-
-  say(pz.solved ? 'Already solved. Play it again?' : 'Your move.', '');
-  drawPuzzle();
+  pzTell(); drawPuzzle();
 }
+const pzStuck = () => !pz.solvedNow && pzCount(pz.b) > 0 && !pz.b.some((p, i) => pzJumps(pz.b, i).length);
 function say(text, cls) {
   if (!pz) return;
   pz.status.textContent = text; pz.status.className = 'pz-status' + (cls ? ' ' + cls : '');
   void pz.status.offsetWidth; pz.status.classList.add('say');
 }
-// slides the piece now standing on `to` in from `from`; a captured piece shrinks away underneath
-function pzSq(name) { return pz && pz.boardEl.querySelector(`.pz-sq[data-sq="${name}"]`); }
-// slides the piece that has just moved along its whole path; jumped pieces fade as it passes them
-function pzSlideMove(mv, beforeState, back) {
-  const names = [encodeSquare(mv.fromR, mv.fromC), ...mv.path.map(p => encodeSquare(p.r, p.c))];
-  pz.boardEl.classList.add('fresh');
-  if (motionReduced()) return;
-  const route = back ? [names[names.length - 1], names[0]] : names;
-  const dest = pzSq(route[route.length - 1]), img = dest?.querySelector('img');
-  if (!img) return;
-  const D = dest.getBoundingClientRect(), hops = route.length - 1, ms = hops * 300, jump = mv.caps.length && !back;
-  const frames = [];
-  route.forEach((nm, i) => {
-    const b = pzSq(nm).getBoundingClientRect(), x = b.left - D.left, y = b.top - D.top;
-    if (i && jump) { const a = pzSq(route[i - 1]).getBoundingClientRect(); frames.push({ transform: `translate(${(x + a.left - D.left) / 2}px, ${(y + a.top - D.top) / 2 - 6}px) scale(1.14)`, offset: (i - 0.5) / hops }); }
-    frames.push({ transform: `translate(${x}px, ${y}px) scale(1)`, offset: i / hops });
-  });
-  dest.style.zIndex = '3';
-  img.animate(frames, { duration: ms, easing: hops > 1 ? 'linear' : 'cubic-bezier(0.3, 0.7, 0.25, 1)' }).finished.then(() => { dest.style.zIndex = ''; }, () => {});
-  mv.caps.forEach((q, i) => {
-    const sq = pzSq(encodeSquare(q.r, q.c)), pc = beforeState.board[q.r][q.c];
-    if (!sq || !pc) return;
-    if (back) { sq.querySelector('img')?.animate([{ opacity: 0, transform: 'scale(0.7)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' }); return; }
-    const g = document.createElement('img'); g.src = PIECE_SVGS[pc]; g.alt = ''; g.className = 'pz-cap-ghost' + (pc[0] === BLACK ? ' bp' : '');
-    sq.insertBefore(g, sq.firstChild);
-    g.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.6)' }], { duration: 260, delay: i * 300 + 130, easing: 'ease-in', fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
-  });
-  if (!back && soundOn) mv.path.forEach((_, i) => setTimeout(() => { if (pz && pz.alive) { if (mv.caps.length) sfxCapture(); else sfxMove(); } }, (i + 1) * 300 - 30));
+function pzTell(crowned) {   // what's true of the board now
+  const n = pzCount(pz.b);
+  if (!pz.past.length) say(pz.solved ? 'Already solved. Play it again?' : 'Tap a black piece to see its jumps.', '');
+  else if (pzStuck()) say(`${n} red left. Undo or start over.`, 'bad');
+  else say(crowned ? `A king! It can jump both ways. ${n} left.` : `${n} red left.`, '');
 }
-function pzWrong(mv) { pzSq(encodeSquare(mv.toR, mv.toC))?.classList.add('wrong'); }
+const pzImg = (i) => pz.boardEl.children[i]?.querySelector('img:not(.pz-cap-ghost)');
+// hops the piece now standing on `to` in from `from`; a jumped piece shrinks away as it passes
+function pzHop(from, to, over, ms = 320) {
+  const a = pz.boardEl.children[from], b = pz.boardEl.children[to], img = pzImg(to);
+  if (!a || !b || !img || motionReduced()) return Promise.resolve();
+  if (over !== undefined) {
+    const g = document.createElement('img'); g.src = PIECE_SVGS.rm; g.alt = ''; g.className = 'pz-cap-ghost';
+    const sq = pz.boardEl.children[over]; sq.insertBefore(g, sq.firstChild);
+    g.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.6)' }], { duration: 260, delay: ms * 0.45, easing: 'ease-in', fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
+  }
+  const A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), x = A.left - B.left, y = A.top - B.top;
+  b.style.zIndex = '3';
+  return img.animate([
+    { transform: `translate(${x}px, ${y}px) scale(1)` },
+    { transform: `translate(${x / 2}px, ${y / 2 - 6}px) scale(1.16)`, offset: 0.5 },
+    { transform: 'none' }
+  ], { duration: ms, easing: 'cubic-bezier(0.4, 0.1, 0.4, 1)' }).finished.then(() => { b.style.zIndex = ''; }, () => {});
+}
 function nextPuzzleIn() {
   const now = new Date(), next = new Date(now); next.setHours(24, 0, 0, 0);
   const mins = Math.max(1, Math.round((next - now) / 60000));
@@ -8780,115 +8790,89 @@ function nextPuzzleIn() {
 }
 function drawPuzzle() {
   if (!pz || !pz.alive) return;
-  const { boardEl, state, side } = pz;
+  const { boardEl, b } = pz, stuck = pzStuck(), can = pz.sel === null ? [] : pzJumps(b, pz.sel).map(j => j.to);
   boardEl.innerHTML = '';
-  const flip = side === RED;
-  const legal = pz.sel ? generateLegalMoves(state).filter(m => m.fromR === pz.sel.r && m.fromC === pz.sel.c) : [];
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
-    const r = flip ? 7 - i : i, c = flip ? 7 - j : j, on = (r + c) % 2 === 1;
-    const sq = el('div', 'pz-sq ' + (on ? 'd' : 'l'));
+  b.forEach((p, i) => {
+    const r = i >> 3, c = i & 7, on = (r + c) % 2 === 1, sq = el('div', 'pz-sq ' + (on ? 'd' : 'l')), where = `row ${r + 1}, column ${c + 1}`;
     sq.setAttribute('role', 'gridcell');
     if (on) {
-      const name = encodeSquare(r, c), p = state.board[r][c];
-      sq.dataset.sq = name;
-      if (p) { const img = document.createElement('img'); img.src = PIECE_SVGS[p]; img.alt = ''; if (p[0] === BLACK) img.className = 'bp'; sq.appendChild(img); }
-      sq.setAttribute('aria-label', p ? `${name} ${formatSideName(p[0]).toLowerCase()} ${formatPieceName(p[1])}` : name);
-      if (pz.sel && pz.sel.r === r && pz.sel.c === c) sq.classList.add('sel');
-      if (pz.hintSq === name) sq.classList.add('hint');
-      if (pz.last && ((pz.last.fromR === r && pz.last.fromC === c) || (pz.last.toR === r && pz.last.toC === c))) sq.classList.add('last');
-      if (legal.some(m => m.path.some(q => q.r === r && q.c === c))) sq.classList.add('dot');
-      sq.appendChild(el('span', 'co', name));
-      sq.addEventListener('click', () => onPuzzleTap(r, c));
+      sq.setAttribute('aria-label', p === '.' ? `${where}, empty` : `${p === 'r' ? '' : 'black '}${PZ_NAMES[p]}, ${where}`);
+      if (p !== '.') { const img = document.createElement('img'); img.src = PIECE_SVGS[PZ_PIC[p]]; img.alt = ''; if (p !== 'r') img.className = 'bp'; sq.appendChild(img); }
+      if (pz.sel === i) sq.classList.add('sel');
+      if (can.includes(i)) sq.classList.add('dot');
+      if (pz.hintSq && pz.hintSq.includes(i)) sq.classList.add('hint');
+      if (pz.last && (pz.last.from === i || pz.last.to === i)) sq.classList.add('last');
+      if (stuck && p === 'r') sq.classList.add('left');
     }
+    sq.addEventListener('click', () => onPuzzleTap(i));
     boardEl.appendChild(sq);
-  }
+  });
   const P = STATS.puzzle;
   pz.meta.textContent = '';
-  pz.meta.append(el('span', null, `Tries: ${pz.tries}`), el('span', null, `Solved: ${P.solved}`), el('span', null, `Streak: ${puzzleStreakNow()}${puzzleStreakNow() ? ' 🔥' : ''}`));
+  pz.meta.append(el('span', null, `Solved: ${P.solved}`), el('span', null, `Streak: ${puzzleStreakNow()}${puzzleStreakNow() ? ' 🔥' : ''}`));
   if (pz.solved) pz.meta.append(el('span', null, `Next puzzle in ${nextPuzzleIn()}`));
   pz.shareBtn.disabled = !pz.solved; pz.shareBtn.hidden = !pz.solved;
-  pz.hintBtn.disabled = !!pz.solvedNow;
+  pz.hintBtn.hidden = pz.undoBtn.hidden = !!pz.solvedNow;
+  pz.undoBtn.disabled = pz.resetBtn.disabled = !pz.past.length;
+  pz.undoBtn.classList.toggle('primary', stuck);
 }
-function onPuzzleTap(r, c) {
+function onPuzzleTap(i) {
   if (!pz || pz.busy || pz.solvedNow) return;
-  const st = pz.state, p = st.board[r][c];
-  if (pz.sel) {
-    const opts = generateLegalMoves(st).filter(m => m.fromR === pz.sel.r && m.fromC === pz.sel.c && m.path.some(q => q.r === r && q.c === c));
-    if (opts.length) {
-      pz.sel = null;
-      playPuzzleMove(opts.reduce((a, m) => (m.caps.length > a.caps.length ? m : a)));
-      return;
-    }
-  }
-  if (p && p[0] === pz.side) {
-    const all = generateLegalMoves(st);
-    if (all[0]?.caps.length && !all.some(m => m.fromR === r && m.fromC === c)) { pz.sel = null; say('You have to jump.', ''); drawPuzzle(); return; }
-    pz.sel = { r, c }; drawPuzzle(); return;
-  }
-  pz.sel = null; drawPuzzle();
+  // tapping the landing square or the red checker itself both work
+  const j = pz.sel === null ? null : pzJumps(pz.b, pz.sel).find(q => q.to === i || q.over === i);
+  if (j) { playPuzzleMove(j); return; }
+  if (pzStuck()) return;
+  const p = pz.b[i];
+  if ((p !== 'm' && p !== 'k') || pz.sel === i) { pz.sel = null; pzTell(); drawPuzzle(); return; }
+  pz.sel = i; if (pz.hintSq && pz.hintSq[0] !== i) pz.hintSq = null;
+  if (soundOn) sfxSelectPiece();
+  if (!pzJumps(pz.b, i).length) say(`This ${PZ_NAMES[p]} has no jumps right now.`, ''); else pzTell();
+  drawPuzzle();
 }
-function shakeBoard() { pz.boardEl.classList.remove('pz-shake'); void pz.boardEl.offsetWidth; pz.boardEl.classList.add('pz-shake'); }
-function playPuzzleMove(mv) {
-  const before = pz.state, after = applyMoveToState(before, mv), me = pz;
-  const later = (ms, fn) => setTimeout(() => { if (pz === me && me.alive) fn(); }, ms);
-  const right = pz.phase === 0 ? moveToPdn(mv) === pz.key : mv.caps.length === puzzleBestJump(before).caps.length;
-  if (pz.phase === 0 || !right) pz.tries++;
-  track('puzzle_attempt', { puzzle_no: pz.no, correct: right ? 1 : 0, step: pz.phase + 1 });
-  pz.state = after; pz.last = mv; pz.busy = true; pz.hintSq = null;
-
-  if (!right) {   // show the try, then put it back
-    drawPuzzle(); pzSlideMove(mv, before); pzWrong(mv);
-    say(pz.phase === 0 ? 'Not that one. Try again.' : 'There\'s a bigger jump. Try again.', 'bad');
-    later(950 + mv.path.length * 200, () => { pz.busy = false; pz.state = before; pz.last = null; drawPuzzle(); pzSlideMove(mv, before, true); });
-    return;
-  }
-  if (pz.phase === 0) {
-    pz.phase = 1;
-    drawPuzzle(); pzSlideMove(mv, before);
-    say('That\'s it. Now they have to jump.', 'good');
-    later(1100, () => {
-      // their reply is forced to be a jump; if they have a choice, take the one that gives the least away
-      const pre = pz.state;
-      let best = null, bestV = -Infinity;
-      for (const x of ENGINE.scoreAll(boardToArr(pre.board), signOf(pre.turn), 6)) if (x.v > bestV) { bestV = x.v; best = createMove(x.m); }
-      pz.state = applyMoveToState(pre, best); pz.last = best;
-      drawPuzzle(); pzSlideMove(best, pre);
-      later(best.path.length * 300 + 80, () => { pz.busy = false; say('Now take your jump.', ''); });
-    });
-    return;
-  }
-  pz.solvedNow = true;
-  puzzleSolved();   // (this redraws the board, so the slide comes after it)
-  pzSlideMove(mv, before);
-  later(mv.path.length * 300, () => { pz.busy = false; pz.boardEl.classList.add('solved'); });
+async function playPuzzleMove(j) {
+  const me = pz, crowned = me.b[j.from] === 'm' && j.to < 8;
+  me.past.push({ b: me.b, last: me.last });
+  Object.assign(me, { b: pzAfter(me.b, j), last: j, sel: null, hintSq: null, busy: true });
+  const won = !pzCount(me.b), stuck = pzStuck();
+  if (won) me.solvedNow = true;
+  else { if (stuck) me.misses++; pzTell(crowned); if (pzJumps(me.b, j.to).length) me.sel = j.to; }   // ready to keep jumping with the same piece
+  drawPuzzle();
+  if (stuck || won) track('puzzle_attempt', { puzzle_no: me.no, correct: won ? 1 : 0 });
+  if (soundOn) setTimeout(() => { if (pz === me && me.alive) { sfxCapture(); if (crowned) sfxCrown(); } }, motionReduced() ? 0 : 250);
+  await pzHop(j.from, j.to, j.over);
+  if (pz !== me || !me.alive) return;
+  me.busy = false;
+  if (!won) return;
+  puzzleSolved(); me.boardEl.classList.add('solved');
+  if (!motionReduced()) me.b.map((p, i) => p === '.' ? -1 : i).filter(i => i >= 0).forEach((i, n) => pzImg(i)?.animate([{ transform: 'none' }, { transform: 'translateY(-22%) scale(1.2)', offset: 0.35 }, { transform: 'none', offset: 0.7 }, { transform: 'translateY(-7%) scale(1.05)', offset: 0.84 }, { transform: 'none' }], { duration: 820, delay: n * 130, easing: 'ease-in-out' }));
 }
 function puzzleSolved() {
-  const P = STATS.puzzle, t = todayKey(), first = !P.done[pz.no];
+  const P = STATS.puzzle, t = todayKey(), first = !P.done[pz.no], tries = pz.misses + 1;
   if (first) {
-    P.done[pz.no] = { tries: pz.tries, hint: pz.hint ? 1 : 0 };
+    P.done[pz.no] = { tries, hint: pz.hint ? 1 : 0 };
     const doneKeys = Object.keys(P.done); if (doneKeys.length > 400) delete P.done[doneKeys[0]];
     P.solved++;
-    if (pz.tries === 1 && !pz.hint) P.firstTry = (P.firstTry || 0) + 1;
+    if (tries === 1 && !pz.hint) P.firstTry = (P.firstTry || 0) + 1;
     if (P.last !== t) { P.streak = (P.last && dayDiff(P.last, t) === 1) ? P.streak + 1 : 1; P.last = t; P.best = Math.max(P.best, P.streak); }
     markPlayedToday();
     saveStats();
     const ids = ['puzzle1', ...commonUnlocks()];
-    if (pz.tries === 1 && !pz.hint) ids.push('puzzle_sharp');
+    if (tries === 1 && !pz.hint) ids.push('puzzle_sharp');
     if (P.streak >= 7) ids.push('puzzle7');
     unlock(ids);
-    track('puzzle_solved', { puzzle_no: pz.no, tries: pz.tries, hint: pz.hint ? 1 : 0, streak: P.streak });
+    track('puzzle_solved', { puzzle_no: pz.no, tries, hint: pz.hint ? 1 : 0, streak: P.streak });
     trackUser();
   }
   pz.solved = true;
-  say(`That's the shot! Solved in ${pz.tries} ${pz.tries === 1 ? 'try' : 'tries'}${pz.hint ? ' (with a hint)' : ''}.`, 'good');
+  say(`Clean sweep! ${tries === 1 ? 'First try' : `${tries} tries`}${pz.hint ? ', with a hint' : ''}.`, 'good');
   drawPuzzle();
   refreshStatsBadges();
 }
 async function sharePuzzle() {
-  const rec = STATS.puzzle.done[pz.no] || { tries: pz.tries };
+  const rec = STATS.puzzle.done[pz.no] || { tries: pz.misses + 1 };
   const streak = puzzleStreakNow();
-  const marks = rec.tries <= 1 ? '✅' : '❌'.repeat(Math.min(rec.tries - 1, 5)) + '✅';
-  const text = `Daily checkers puzzle #${pz.no} 🔴\n${marks} solved in ${rec.tries} ${rec.tries === 1 ? 'try' : 'tries'}${rec.hint ? ' (hint)' : ''}${streak > 1 ? `\n🔥 ${streak}-day streak` : ''}\nplayonlinecheckers.org`;
+  const marks = '❌'.repeat(Math.min(rec.tries - 1, 5)) + '✅';
+  const text = `Clean Sweep #${pz.no} 🧹\n${marks} ${rec.tries === 1 ? 'first try' : `${rec.tries} tries`}${rec.hint ? ' (hint)' : ''}${streak > 1 ? `\n🔥 ${streak}-day streak` : ''}\nplayonlinecheckers.org`;
   track('share', { content_type: 'puzzle', puzzle_no: pz.no });
   try {
     if (navigator.share) { await navigator.share({ text }); return; }
@@ -8903,7 +8887,7 @@ function wireStatsUi() {
   const row = document.getElementById('topbar-row1');
   const diff = document.getElementById('difficulty-btn');
   if (row && diff && !document.getElementById('puzzle-btn')) {
-    const pb = document.createElement('button'); pb.id = 'puzzle-btn'; pb.type = 'button'; pb.textContent = '🧩 Puzzle'; pb.title = 'Daily puzzle';
+    const pb = document.createElement('button'); pb.id = 'puzzle-btn'; pb.type = 'button'; pb.textContent = '🧩 Puzzle'; pb.title = 'Clean Sweep, the daily puzzle';
     const sb = document.createElement('button'); sb.id = 'stats-btn'; sb.type = 'button'; sb.textContent = '📊 Stats'; sb.title = 'Your stats';
     row.insertBefore(sb, diff); row.insertBefore(pb, sb);
     pb.addEventListener('click', () => openPuzzle());
@@ -8912,7 +8896,7 @@ function wireStatsUi() {
   const alt = document.querySelector('#mode-select .mode-alt-row');
   if (alt && !document.getElementById('menu-puzzle')) {
     const r2 = document.createElement('div'); r2.className = 'mode-alt-row menu-extra-row';
-    r2.innerHTML = '<button class="mode-btn mode-alt" id="menu-puzzle" type="button">🧩 Daily puzzle<span class="mode-sub">New every day</span></button>'
+    r2.innerHTML = '<button class="mode-btn mode-alt" id="menu-puzzle" type="button">🧩 Daily puzzle<span class="mode-sub">Clean Sweep</span></button>'
       + '<button class="mode-btn mode-alt" id="menu-stats" type="button">📊 Your stats<span class="mode-sub">Rating and achievements</span></button>';
     alt.after(r2);
     document.getElementById('menu-puzzle').addEventListener('click', () => { closeModeSelect(); openPuzzle(); });
